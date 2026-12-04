@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear Future Me</title>
+
+  <!-- Editorial serif & subtle handwritten signature typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=La+Belle+Aurore&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Compatible versions of p5.js (v1.9.4) and ml5.js (v1.2.1) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@1.2.1/dist/ml5.min.js"></script>
+</head>
+<body>
+  <!-- Full-viewport p5.js canvas for forest/ocean scenery, oversized mirror, Rococo frame & butterflies -->
+  <div id="canvas-container" aria-hidden="true"></div>
+
+  <!-- Right-column editorial interface (stacks vertically on small mobile screens) -->
+  <main id="ui-overlay">
+    <div class="right-column-inner">
+      <!-- Persistent artwork title -->
+      <header class="site-header">
+        <h1 class="artwork-title">Dear Future Me.</h1>
+      </header>
+
+      <!-- Stages 1–3 occupy the same grid cell beneath the title for seamless cross-fades -->
+      <div class="stage-stack">
+        <!-- Stage 1: The Mirror — Gentle 5-question conversation -->
+        <section id="stage-mirror" class="stage-panel is-active" aria-live="polite">
+          <div class="question-stack">
+            <!-- Question 1: Name / Nickname -->
+            <div class="question-step is-active" data-step="0">
+              <p class="prompt-question">What should I call you?</p>
+              <div class="input-wrapper">
+                <input
+                  id="input-name"
+                  class="mirror-text-input"
+                  type="text"
+                  maxlength="40"
+                  autocomplete="off"
+                  placeholder="A name, a nickname, or leave blank..."
+                  aria-label="What should I call you?"
+                />
+                <div class="step-actions">
+                  <button type="button" class="mystic-button" data-next-step="1">
+                    Continue
+                  </button>
+                  <button type="button" class="quiet-skip-button" data-skip-step="1">
+                    Skip
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 2: Time Horizon -->
+            <div class="question-step" data-step="1">
+              <p class="prompt-question">How far into the future would you like to go?</p>
+              <div class="input-wrapper">
+                <div class="horizon-options" role="group" aria-label="Years into the future">
+                  <button type="button" class="horizon-choice" data-years="5 years">
+                    5 years
+                  </button>
+                  <button type="button" class="horizon-choice" data-years="10 years">
+                    10 years
+                  </button>
+                  <button type="button" class="horizon-choice" data-years="20 years">
+                    20 years
+                  </button>
+                </div>
+                <div class="step-actions">
+                  <button type="button" class="quiet-skip-button" data-skip-step="2">
+                    Skip
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 3: Current Self -->
+            <div class="question-step" data-step="2">
+              <p class="prompt-question">How would you describe yourself right now?</p>
+              <div class="input-wrapper">
+                <textarea
+                  id="input-self"
+                  class="mirror-textarea"
+                  rows="2"
+                  maxlength="220"
+                  placeholder="Your personality, current situation, or feelings…"
+                  aria-label="How would you describe yourself right now?"
+                ></textarea>
+                <div class="step-actions">
+                  <button type="button" class="mystic-button" data-next-step="3">
+                    Continue
+                  </button>
+                  <button type="button" class="quiet-skip-button" data-skip-step="3">
+                    Skip
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 4: Personal Hopes -->
+            <div class="question-step" data-step="3">
+              <p class="prompt-question">What do you hope will change in your life?</p>
+              <div class="input-wrapper">
+                <textarea
+                  id="input-hopes"
+                  class="mirror-textarea"
+                  rows="2"
+                  maxlength="220"
+                  placeholder="A dream, a hope, or something you are working toward…"
+                  aria-label="What do you hope will change in your life?"
+                ></textarea>
+                <div class="step-actions">
+                  <button type="button" class="mystic-button" data-next-step="4">
+                    Continue
+                  </button>
+                  <button type="button" class="quiet-skip-button" data-skip-step="4">
+                    Skip
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 5: Final Question (Required) -->
+            <div class="question-step" data-step="4">
+              <p class="prompt-question">What would you ask your future self?</p>
+              <div class="input-wrapper">
+                <textarea
+                  id="question-input"
+                  class="mirror-textarea"
+                  rows="3"
+                  maxlength="280"
+                  placeholder="Write a quiet question..."
+                  aria-label="What would you ask your future self?"
+                ></textarea>
+
+                <p id="input-whisper" class="stage-whisper" role="status"></p>
+
+                <button id="send-button" type="button" class="mystic-button">
+                  Send to the Future
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stage 2: Closing Your Eyes — 3-second eye-closure ritual -->
+        <section id="stage-closing" class="stage-panel" aria-live="polite">
+          <p class="stage-message">Close your eyes and imagine your future self.</p>
+          <p id="closing-whisper" class="stage-whisper"></p>
+        </section>
+
+        <!-- Stage 3: Transformation — Ocean mirror awaits open eyes / LLM completion -->
+        <section id="stage-transformation" class="stage-panel" aria-live="polite">
+          <p class="stage-message">Your future self has something to tell you.</p>
+          <p id="transformation-whisper" class="stage-whisper">
+            Open your eyes when you are ready.
+          </p>
+
+          <div id="retry-controls" class="retry-controls" hidden>
+            <p id="retry-error-detail" class="retry-error-detail"></p>
+            <div class="step-actions">
+              <button id="retry-button" type="button" class="mystic-button">
+                Try Again
+              </button>
+              <button id="retry-reset-button" type="button" class="quiet-skip-button">
+                Return to the Present
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Stage 4: The Letter — Revealed on the right side with independent scrolling -->
+    <section id="stage-letter" class="stage-panel" aria-live="polite">
+      <article class="letter-paper">
+        <!-- Delicate botanical border frame -->
+        <svg
+          class="botanical-border"
+          viewBox="0 0 400 520"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="14"
+            y="14"
+            width="372"
+            height="492"
+            fill="none"
+            stroke="rgba(110, 88, 60, 0.25)"
+            stroke-width="0.9"
+          />
+          <rect
+            x="19"
+            y="19"
+            width="362"
+            height="482"
+            fill="none"
+            stroke="rgba(110, 88, 60, 0.14)"
+            stroke-width="0.6"
+          />
+          <!-- Subtle corner botanical sprig (bottom-left) -->
+          <g transform="translate(26, 488)" fill="none" stroke="rgba(104, 86, 62, 0.34)" stroke-width="0.9">
+            <path d="M0,0 C12,-14 26,-24 44,-30" />
+            <path d="M12,-12 C8,-20 12,-26 18,-23 C19,-16 16,-13 12,-12 Z" />
+            <path d="M23,-20 C22,-28 28,-32 32,-27 C31,-21 27,-19 23,-20 Z" />
+            <path d="M17,-15 C25,-14 29,-9 24,-5 C18,-6 16,-10 17,-15 Z" />
+          </g>
+        </svg>
+
+        <p id="letter-question-echo" class="letter-question-echo"></p>
+
+        <div id="letter-body" class="letter-body"></div>
+
+        <div class="letter-footer">
+          <button id="return-button" type="button" class="paper-button">
+            Return to the Present
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Letter generation module (Replicate API proxy) -->
+  <script src="letter.js"></script>
+  <!-- Main p5.js + ml5.js FaceMesh experience -->
+  <script src="sketch.js"></script>
+</body>
+</html>

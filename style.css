@@ -1,0 +1,591 @@
+/* ==========================================================================
+   Dear Future Me — Asymmetrical Two-Column Fine-Art Installation Stylesheet
+   ========================================================================== */
+
+:root {
+  --bg-forest-fallback: #1a2117;
+  --ivory-text: #faf3e3;
+  --ivory-soft: rgba(250, 243, 227, 0.92);
+  --ivory-border: rgba(250, 243, 227, 0.72);
+  --ivory-border-strong: rgba(250, 243, 227, 0.94);
+  --ink-sepia: #261c14;
+  --ink-muted: #564433;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-hand: "La Belle Aurore", "Cormorant Garamond", Georgia, cursive;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-forest-fallback);
+  color: var(--ivory-text);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Full-screen p5.js canvas container (hosts the 55% left mirror + full backdrop) */
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#canvas-container canvas {
+  display: block;
+}
+
+/* ==========================================================================
+   Desktop Two-Column Composition (Right 45% Editorial Column)
+   ========================================================================== */
+#ui-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 55%;
+  width: 45%;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vh, 48px) clamp(28px, 4.5vw, 72px) clamp(24px, 4vh, 48px)
+    clamp(12px, 2vw, 32px);
+}
+
+.right-column-inner {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: clamp(22px, 3.2vh, 34px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+
+/* Subtle localized feathered dark veil behind right-side typography */
+.right-column-inner::before {
+  content: "";
+  position: absolute;
+  inset: -44px -48px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 12, 10, 0.34) 0%,
+    rgba(10, 12, 10, 0.16) 56%,
+    rgba(10, 12, 10, 0) 84%
+  );
+  transition: opacity 1.1s ease;
+}
+
+body.stage-letter-active .right-column-inner {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+
+/* --------------------------------------------------------------------------
+   Header / Title (64–76px on Desktop)
+   -------------------------------------------------------------------------- */
+.site-header {
+  width: 100%;
+}
+
+.artwork-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(3.6rem, 4.7vw, 4.75rem); /* ~64–76px on desktop */
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  color: var(--ivory-text);
+  text-shadow:
+    0 2px 18px rgba(8, 10, 8, 0.78),
+    0 1px 4px rgba(6, 8, 6, 0.68);
+}
+
+/* --------------------------------------------------------------------------
+   Stages 1–3 Stacked in One Grid Cell Beneath Title
+   -------------------------------------------------------------------------- */
+.stage-stack {
+  display: grid;
+  width: 100%;
+}
+
+.stage-stack > .stage-panel {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100%;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 1.2s ease,
+    transform 1.2s ease,
+    visibility 0s linear 1.2s;
+}
+
+.stage-stack > .stage-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition:
+    opacity 1.2s ease,
+    transform 1.2s ease,
+    visibility 0s linear 0s;
+}
+
+/* Stage 1: Gentle 5-Question Sequence */
+.question-stack {
+  display: grid;
+  width: 100%;
+}
+
+.question-step {
+  grid-area: 1 / 1;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s ease,
+    visibility 0s linear 0.75s;
+}
+
+.question-step.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition:
+    opacity 0.85s ease 0.12s,
+    transform 0.85s ease 0.12s,
+    visibility 0s linear 0s;
+}
+
+.prompt-question {
+  font-size: clamp(1.5rem, 1.9vw, 1.82rem); /* ~26–29px on desktop */
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.25;
+  letter-spacing: 0.015em;
+  color: var(--ivory-text);
+  text-shadow:
+    0 2px 14px rgba(8, 10, 8, 0.85),
+    0 1px 3px rgba(6, 8, 6, 0.72);
+  margin-bottom: 18px;
+}
+
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+
+.mirror-text-input,
+.mirror-textarea {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 3px;
+  border: 1px solid var(--ivory-border);
+  background: rgba(18, 17, 13, 0.72);
+  backdrop-filter: blur(6px);
+  color: var(--ivory-text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.16rem, 1.45vw, 1.32rem);
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  outline: none;
+  box-shadow: 0 8px 26px rgba(6, 8, 5, 0.42);
+  transition: border-color 0.4s ease, background 0.4s ease;
+}
+
+.mirror-textarea {
+  min-height: 76px;
+  max-height: 132px;
+  resize: none;
+}
+
+#question-input {
+  min-height: 92px;
+}
+
+.mirror-text-input::placeholder,
+.mirror-textarea::placeholder {
+  color: rgba(250, 243, 227, 0.74);
+  font-style: italic;
+}
+
+.mirror-text-input:focus,
+.mirror-textarea:focus {
+  border-color: var(--ivory-border-strong);
+  background: rgba(18, 17, 13, 0.84);
+}
+
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.quiet-skip-button {
+  background: none;
+  border: none;
+  padding: 6px 4px;
+  color: rgba(250, 243, 227, 0.78);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-shadow: 0 1px 6px rgba(8, 10, 6, 0.8);
+  transition: color 0.35s ease;
+}
+
+.quiet-skip-button:hover {
+  color: #ffffff;
+}
+
+.horizon-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.horizon-choice {
+  padding: 10px 22px;
+  border-radius: 2px;
+  border: 1px solid var(--ivory-border);
+  background: rgba(18, 17, 13, 0.68);
+  backdrop-filter: blur(4px);
+  color: var(--ivory-text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 1.35vw, 1.24rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.horizon-choice:hover,
+.horizon-choice.is-selected {
+  background: rgba(38, 34, 24, 0.88);
+  border-color: #ffffff;
+  color: #fffdf8;
+}
+
+/* Clear vintage submit button */
+.mystic-button {
+  padding: 10px 30px;
+  border-radius: 2px;
+  border: 1.5px solid var(--ivory-border-strong);
+  background: rgba(20, 19, 14, 0.74);
+  backdrop-filter: blur(4px);
+  color: var(--ivory-text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 1.35vw, 1.24rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  text-shadow: 0 1px 4px rgba(8, 10, 6, 0.6);
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.mystic-button:hover {
+  background: rgba(34, 31, 22, 0.9);
+  border-color: #ffffff;
+  color: #fffdf8;
+}
+
+/* Stages 2 & 3: Quiet Poetic Instructions on the Right Side */
+#stage-closing {
+  pointer-events: none;
+  padding-top: 6px;
+}
+
+#stage-transformation {
+  padding-top: 6px;
+}
+
+.retry-controls {
+  margin-top: 16px;
+}
+
+.retry-controls[hidden] {
+  display: none;
+}
+
+.retry-error-detail {
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: rgba(250, 232, 214, 0.92);
+  text-shadow: 0 1px 8px rgba(6, 10, 18, 0.9);
+  margin-bottom: 14px;
+}
+
+.stage-message {
+  font-size: clamp(1.5rem, 1.95vw, 1.82rem); /* ~26–29px on desktop */
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
+  color: var(--ivory-text);
+  text-shadow:
+    0 2px 16px rgba(6, 10, 18, 0.88),
+    0 1px 4px rgba(6, 10, 18, 0.75);
+  margin-bottom: 12px;
+}
+
+.stage-whisper {
+  min-height: 1.3em;
+  font-size: clamp(1.06rem, 1.35vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  color: var(--ivory-soft);
+  text-shadow:
+    0 2px 12px rgba(6, 10, 18, 0.88),
+    0 1px 3px rgba(6, 10, 18, 0.75);
+  transition: opacity 0.6s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Stage 4: Textured Ivory Letter on the Right Side (Independently Scrollable)
+   -------------------------------------------------------------------------- */
+#stage-letter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -48%) scale(0.98);
+  width: min(88%, 530px);
+  max-height: 86vh;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  border-radius: 2px;
+  box-shadow:
+    0 24px 60px rgba(7, 13, 22, 0.64),
+    0 4px 16px rgba(10, 14, 20, 0.34);
+  transition:
+    opacity 1.8s ease,
+    transform 1.8s ease,
+    visibility 0s linear 1.8s;
+}
+
+#stage-letter.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    opacity 1.8s ease,
+    transform 1.8s ease,
+    visibility 0s linear 0s;
+}
+
+/* Subtle custom scrollbar inside the vintage paper when needed */
+#stage-letter::-webkit-scrollbar {
+  width: 6px;
+}
+
+#stage-letter::-webkit-scrollbar-thumb {
+  background: rgba(110, 88, 60, 0.35);
+  border-radius: 3px;
+}
+
+.letter-paper {
+  position: relative;
+  padding: clamp(32px, 4.4vw, 50px) clamp(30px, 4.8vw, 50px) clamp(26px, 3.6vw, 38px);
+  background-color: #f0e6d2;
+  background-image:
+    linear-gradient(rgba(250, 244, 232, 0.24), rgba(246, 238, 222, 0.2)),
+    url("assets/paper-texture.jpg");
+  background-size: cover;
+  background-position: center;
+  color: var(--ink-sepia);
+  text-align: left;
+}
+
+.botanical-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.letter-question-echo {
+  position: relative;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.12rem;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(110, 88, 60, 0.22);
+  opacity: 0;
+  transition: opacity 1.6s ease 0.3s;
+}
+
+#stage-letter.is-active .letter-question-echo {
+  opacity: 1;
+}
+
+.letter-body {
+  position: relative;
+  font-size: clamp(1.12rem, 1.45vw, 1.28rem);
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink-sepia);
+  min-height: 130px;
+}
+
+.letter-paragraph {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.6s ease, transform 1.6s ease;
+  margin-bottom: 15px;
+}
+
+.letter-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.letter-paragraph.is-signature {
+  font-family: var(--font-hand);
+  font-size: clamp(1.18rem, 1.6vw, 1.34rem);
+  line-height: 1.55;
+  color: #3d2d20;
+  margin-top: 18px;
+}
+
+.letter-paragraph.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.letter-footer {
+  position: relative;
+  margin-top: 24px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.letter-footer.is-visible {
+  opacity: 1;
+}
+
+.paper-button {
+  padding: 8px 24px;
+  border-radius: 2px;
+  border: 1.5px solid rgba(72, 56, 40, 0.58);
+  background: rgba(250, 243, 229, 0.68);
+  color: var(--ink-sepia);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.paper-button:hover {
+  background: rgba(254, 249, 239, 0.94);
+  border-color: rgba(52, 39, 27, 0.88);
+}
+
+/* ==========================================================================
+   Mobile Responsive Layout (Vertically Stacked Only on Small Screens)
+   ========================================================================== */
+@media (max-width: 899px) {
+  #ui-overlay {
+    left: 0;
+    width: 100%;
+    padding: 14px 18px 18px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .right-column-inner {
+    height: 100%;
+    max-width: 520px;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .right-column-inner::before {
+    display: none;
+  }
+
+  .artwork-title {
+    font-size: clamp(2.1rem, 7vw, 3rem);
+  }
+
+  .stage-stack > .stage-panel {
+    text-align: center;
+  }
+
+  .prompt-question,
+  .stage-message {
+    font-size: clamp(1.25rem, 4.4vw, 1.55rem);
+    margin-bottom: 8px;
+  }
+
+  .input-wrapper {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-actions,
+  .horizon-options {
+    justify-content: center;
+  }
+
+  .mirror-text-input,
+  .mirror-textarea {
+    text-align: center;
+    padding: 10px 14px;
+  }
+
+  .mirror-textarea,
+  #question-input {
+    min-height: 54px;
+  }
+
+  #stage-letter {
+    width: min(92vw, 500px);
+    max-height: 84vh;
+  }
+}
